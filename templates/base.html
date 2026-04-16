@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %} Emploify.io{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
+    <script>
+        // Apply theme immediately to prevent flash
+        if (localStorage.getItem('emploify-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen flex flex-col font-sans antialiased">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center space-x-3 group">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-primary-600 group-hover:bg-primary-700 transition-colors duration-200">
+                            <i class="fas fa-briefcase text-white text-xl transform group-hover:scale-110 transition-transform"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-xl font-bold text-gray-900 dark:text-white leading-tight">
+                                Emploify<span class="text-primary-600">.io</span>
+                            </span>
+                            <span class="text-xs text-gray-500 dark:text-gray-400 leading-tight">Smart Hiring. Better Matching.</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden sm:flex items-center space-x-1">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.__class__.__name__ == 'Recruiter' %}
+                            <a href="{{ url_for('recruiter.recruiter_dashboard') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center {% if request.endpoint == 'recruiter.recruiter_dashboard' %}nav-active{% endif %}">
+                                <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                            </a>
+                            <a href="{{ url_for('recruiter.create_job') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center {% if request.endpoint == 'recruiter.create_job' %}nav-active{% endif %}">
+                                <i class="fas fa-plus-circle mr-2"></i> Post Job
+                            </a>
+                            <a href="{{ url_for('recruiter.recruiter_dashboard') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center">
+                                <i class="fas fa-list-ul mr-2"></i> My Jobs
+                            </a>
+                            <a href="{{ url_for('recruiter.view_applicants') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center {% if request.endpoint == 'recruiter.view_applicants' %}nav-active{% endif %}">
+                                <i class="fas fa-users mr-2"></i> Applicants
+                            </a>
+                            <a href="{{ url_for('recruiter.talent_pool') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center {% if request.endpoint == 'recruiter.talent_pool' %}nav-active{% endif %}">
+                                <i class="fas fa-database mr-2"></i> Talent Pool
+                            </a>
+                            <div class="relative group ml-2">
+                                <button class="flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200">
+                                    <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <span>{{ current_user.name.split(' ')[0] }}</span>
+                                    <i class="fas fa-chevron-down text-xs transform transition-transform duration-200 group-hover:rotate-180"></i>
+                                </button>
+                                <div class="absolute right-0 mt-2 w-56 origin-top-right rounded-lg shadow-lg bg-white dark:bg-gray-700 ring-1 ring-black ring-opacity-5 animate-slide-down hidden group-hover:block">
+                                    <div class="py-1">
+                                        <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-primary-50 dark:hover:bg-gray-600 hover:text-primary-600 transition-colors duration-150 flex items-center">
+                                            <i class="fas fa-sign-out-alt mr-3 w-5 text-center"></i> Logout
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <a href="{{ url_for('applicant.dashboard') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center {% if request.endpoint == 'applicant.dashboard' %}nav-active{% endif %}">
+                                <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                            </a>
+                            <a href="{{ url_for('jobs.browse_jobs') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center {% if request.endpoint == 'jobs.browse_jobs' %}nav-active{% endif %}">
+                                <i class="fas fa-briefcase mr-2"></i> Jobs
+                            </a>
+                            <a href="{{ url_for('jobs.my_applications') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center {% if request.endpoint == 'jobs.my_applications' %}nav-active{% endif %}">
+                                <i class="fas fa-file-alt mr-2"></i> Applications
+                            </a>
+                            <a href="{{ url_for('applicant.upload_cv') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center {% if request.endpoint == 'applicant.upload_cv' %}nav-active{% endif %}">
+                                <i class="fas fa-upload mr-2"></i> Upload Resume
+                            </a>
+                            <div class="relative group ml-2">
+                                <button class="flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200">
+                                    <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <span>{{ current_user.email.split('@')[0] }}</span>
+                                </button>
+                                <div class="absolute right-0 mt-2 w-56 origin-top-right rounded-lg shadow-lg bg-white dark:bg-gray-700 ring-1 ring-black ring-opacity-5 animate-slide-down hidden group-hover:block">
+                                    <div class="py-1">
+                                        <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-primary-50 dark:hover:bg-gray-600 hover:text-primary-600 transition-colors duration-150 flex items-center">
+                                            <i class="fas fa-sign-out-alt mr-3 w-5 text-center"></i> Logout
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Theme Toggle -->
+                        <button onclick="Emploify.toggleTheme()" class="ml-2 p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Toggle theme">
+                            <i id="theme-icon" class="fas fa-moon text-gray-600"></i>
+                        </button>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center">
+                            <i class="fas fa-sign-in-alt mr-2"></i> Login
+                        </a>
+                        <a href="{{ url_for('auth.signup') }}" class="px-4 py-2 rounded-lg text-sm font-medium bg-primary-600 text-white hover:bg-primary-700 shadow-sm transition-all duration-200 flex items-center">
+                            <i class="fas fa-user-plus mr-2"></i> Sign Up
+                        </a>
+                        <a href="{{ url_for('auth.login_recruiter') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-all duration-200 flex items-center">
+                            <i class="fas fa-user-tie mr-2"></i> Recruiter Login
+                        </a>
+                        <!-- Theme Toggle (guest) -->
+                        <button onclick="Emploify.toggleTheme()" class="ml-2 p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Toggle theme">
+                            <i id="theme-icon" class="fas fa-moon text-gray-600"></i>
+                        </button>
+                    {% endif %}
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="flex items-center sm:hidden space-x-2">
+                    <button onclick="Emploify.toggleTheme()" class="p-2 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i id="theme-icon-mobile" class="fas fa-moon"></i>
+                    </button>
+                    <button type="button" id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none transition-colors duration-200">
+                        <span class="sr-only">Open main menu</span>
+                        <i class="fas fa-bars text-xl" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div class="hidden sm:hidden bg-white dark:bg-gray-800 shadow-lg animate-slide-down" id="mobile-menu">
+            <div class="pt-2 pb-4 space-y-1 px-4">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.__class__.__name__ == 'Recruiter' %}
+                        <a href="{{ url_for('recruiter.recruiter_dashboard') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-tachometer-alt mr-3 w-5 text-center"></i> Dashboard
+                        </a>
+                        <a href="{{ url_for('recruiter.create_job') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-plus-circle mr-3 w-5 text-center"></i> Post Job
+                        </a>
+                        <a href="{{ url_for('recruiter.view_applicants') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-users mr-3 w-5 text-center"></i> Applicants
+                        </a>
+                        <a href="{{ url_for('recruiter.talent_pool') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-database mr-3 w-5 text-center"></i> Talent Pool
+                        </a>
+                        <a href="{{ url_for('auth.logout') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-sign-out-alt mr-3 w-5 text-center"></i> Logout
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('applicant.dashboard') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-tachometer-alt mr-3 w-5 text-center"></i> Dashboard
+                        </a>
+                        <a href="{{ url_for('jobs.browse_jobs') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-briefcase mr-3 w-5 text-center"></i> Jobs
+                        </a>
+                        <a href="{{ url_for('jobs.my_applications') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-file-alt mr-3 w-5 text-center"></i> Applications
+                        </a>
+                        <a href="{{ url_for('applicant.upload_cv') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-upload mr-3 w-5 text-center"></i> Upload Resume
+                        </a>
+                        <a href="{{ url_for('auth.logout') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-sign-out-alt mr-3 w-5 text-center"></i> Logout
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                        <i class="fas fa-sign-in-alt mr-3 w-5 text-center"></i> Login
+                    </a>
+                    <a href="{{ url_for('auth.signup') }}" class="block px-4 py-3 rounded-lg text-base font-medium bg-primary-600 text-white hover:bg-primary-700 shadow-sm transition-colors duration-200 flex items-center">
+                        <i class="fas fa-user-plus mr-3 w-5 text-center"></i> Sign Up
+                    </a>
+                    <a href="{{ url_for('auth.login_recruiter') }}" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                        <i class="fas fa-user-tie mr-3 w-5 text-center"></i> Recruiter Login
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} p-4 rounded-lg shadow-sm border-l-4 flex items-start animate-fade-in {% if category == 'success' %}bg-green-50 dark:bg-green-900/30 border-green-500 text-green-700 dark:text-green-300{% elif category == 'error' %}bg-red-50 dark:bg-red-900/30 border-red-500 text-red-700 dark:text-red-300{% else %}bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-700 dark:text-blue-300{% endif %}">
+                        {% if category == 'success' %}
+                            <i class="fas fa-check-circle mr-3 mt-0.5 text-lg"></i>
+                        {% elif category == 'error' %}
+                            <i class="fas fa-exclamation-circle mr-3 mt-0.5 text-lg"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle mr-3 mt-0.5 text-lg"></i>
+                        {% endif %}
+                        <div>
+                            <p class="font-medium">{{ message }}</p>
+                            <button class="text-xs mt-1 opacity-70 hover:opacity-100 transition-opacity dismiss-flash">Dismiss</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Simplified Footer -->
+    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-12">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row justify-between items-center">
+                <div class="flex items-center space-x-3 mb-4 sm:mb-0">
+                    <div class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center">
+                        <i class="fas fa-briefcase text-white text-sm"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                        Emploify<span class="text-primary-600">.io</span>
+                    </span>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">
+                        &copy; {{ now.year }} All rights reserved.
+                    </span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="https://github.com" target="_blank" class="text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                        <i class="fab fa-github text-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=2"></script>
+    <script>
+        // Mobile menu toggle with animation
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+
+            menu.classList.toggle('hidden');
+
+            if (menu.classList.contains('hidden')) {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            }
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-button');
+            const icon = document.getElementById('menu-icon');
+
+            if (!menu.contains(event.target) && !button.contains(event.target)) {
+                menu.classList.add('hidden');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+
+        // Dismiss flash messages
+        document.querySelectorAll('.dismiss-flash').forEach(button => {
+            button.addEventListener('click', function() {
+                const alert = this.closest('.alert');
+                alert.style.transition = 'opacity 0.3s ease-out';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        });
+
+        // Auto-dismiss flash messages after 5 seconds
+        setTimeout(() => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.transition = 'opacity 0.3s ease-out';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-7xl">
+    <!-- Dashboard Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-primary-800 dark:text-primary-400 flex items-center">
+                <i class="fas fa-tachometer-alt text-primary-600 mr-3"></i>
+                Your Dashboard
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">Welcome back, {{ current_user.email }}</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{{ url_for('applicant.upload_cv') }}" class="flex items-center px-4 py-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors">
+                <i class="fas fa-upload mr-2"></i> Upload Resume
+            </a>
+        </div>
+    </div>
+
+    <!-- Resumes Section -->
+    <div>
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-semibold text-gray-800 dark:text-white flex items-center">
+                <i class="fas fa-file-alt text-primary-600 mr-3"></i>
+                Your Parsed Resumes
+            </h2>
+            <span class="bg-primary-100 dark:bg-primary-900/50 text-primary-800 dark:text-primary-300 text-sm font-medium px-3 py-1 rounded-full">
+                {{ resumes|length }} {{ 'resume' if resumes|length == 1 else 'resumes' }}
+            </span>
+        </div>
+
+        {% if resumes %}
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {% for resume in resumes %}
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 border border-gray-100 dark:border-gray-700">
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="bg-primary-50 dark:bg-primary-900/50 p-2 rounded-lg">
+                            <i class="fas fa-file-{{ 'pdf' if resume.original_filename.endswith('.pdf') else 'word' if resume.original_filename.endswith('.docx') else 'alt' }} text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <span class="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+                            {{ resume.created_at.strftime('%b %d, %Y') }}
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-2 truncate">{{ resume.original_filename }}</h3>
+
+                    <!-- Resume Completeness -->
+                    {% set data = resume.parsed_data %}
+                    {% set sections = ['basic_info', 'contact_info', 'summary', 'experience', 'education', 'skills', 'projects', 'certifications'] %}
+                    {% set filled = sections|select('in', data)|list|length %}
+                    {% set pct = ((filled / sections|length) * 100)|round(0) %}
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-gray-500 dark:text-gray-400">Completeness</span>
+                            <span class="font-semibold text-gray-700 dark:text-gray-300">{{ pct }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                            <div class="bg-primary-500 h-2 rounded-full" style="width: {{ pct }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <a href="{{ url_for('applicant.view_resume', resume_id=resume._id) }}"
+                           class="text-primary-600 dark:text-primary-400 hover:text-primary-800 font-medium flex items-center">
+                            View Details <i class="fas fa-chevron-right ml-1 text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-8 text-center border border-gray-100 dark:border-gray-700">
+            <div class="mx-auto w-24 h-24 bg-primary-50 dark:bg-primary-900/50 rounded-full flex items-center justify-center mb-4">
+                <i class="fas fa-file-import text-primary-600 dark:text-primary-400 text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-medium text-gray-800 dark:text-white mb-2">No Resumes Yet</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">Upload your first resume to get started with parsing</p>
+            <a href="{{ url_for('applicant.upload_cv') }}" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                <i class="fas fa-cloud-upload-alt mr-2"></i> Upload Resume
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="mt-8">
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Recent Applications</h2>
+
+        {% if applications %}
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+            <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                {% for app in applications[:3] %}
+                <div class="p-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-medium text-gray-900 dark:text-white">{{ app.job.parsed_data.job_title }}</h3>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ app.job.company }}</p>
+                        </div>
+                        <span class="text-xs font-medium px-2 py-1 rounded-full
+                            {% if app.status == 'submitted' %}bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300
+                            {% elif app.status == 'reviewed' %}bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300
+                            {% elif app.status == 'shortlisted' %}bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300
+                            {% else %}bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300{% endif %}">
+                            {{ app.status | capitalize }}
+                        </span>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between">
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                            Applied {{ app.applied_at.strftime('%b %d') }}
+                        </span>
+                        {% if app.feedback %}
+                        <span class="text-xs font-medium text-amber-600 dark:text-amber-400">
+                            <i class="fas fa-comment-dots mr-1"></i>Feedback available
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if applications|length > 3 %}
+            <div class="px-4 py-3 bg-gray-50 dark:bg-gray-700 text-right">
+                <a href="{{ url_for('jobs.my_applications') }}" class="text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-500">
+                    View all applications <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+            <div class="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                You haven't applied to any jobs yet.
+                <a href="{{ url_for('jobs.browse_jobs') }}" class="text-primary-600 dark:text-primary-400 hover:text-primary-500 ml-1">Browse jobs</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
